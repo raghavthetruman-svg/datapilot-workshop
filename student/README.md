@@ -40,7 +40,7 @@ Open and follow each MODULE card **in order**.
 | 07 | [MODULE_07_DQ_SERVER.md](MODULE_07_DQ_SERVER.md) | 25 | **your own MCP server** with 4 DQ tools |
 | 08 | [MODULE_08_HEALTH.md](MODULE_08_HEALTH.md) | 15 | sidebar health snapshot |
 | 09 | [MODULE_09_RAG.md](MODULE_09_RAG.md) | 25 | **a second MCP server** with semantic search over `docs/` |
-| 10 | [MODULE_10_CLAUDE.md](MODULE_10_CLAUDE.md) | 15 | plug **both** custom servers into **Claude Desktop** |
+| 10 | [MODULE_10_CLAUDE.md](MODULE_10_CLAUDE.md) | 20 | connect DQ, RAG, and interactive charts to **Claude Desktop** |
 
 ### Homework after Module 04 — chart MCP server
 
@@ -48,6 +48,11 @@ The chart picker has been moved from the student app into
 `student/mcp_servers/chart_server.py`. It exposes `bar_chart`, `line_chart`,
 and `pie_chart`; each tool's docstring tells the agent when to use it.
 The Streamlit app renders the Plotly JSON returned by the selected tool.
+
+For Claude Desktop, `student/mcp_servers/claude_chart_app_server.py` adds
+read-only SQL tools and an MCP App that renders interactive Plotly charts.
+It is a separate server because Claude needs the MCP App UI resource to show
+the chart inline.
 
 ## Stuck?
 
@@ -68,6 +73,8 @@ student/
 └── mcp_servers/
     ├── chart_server.py     # Homework after Module 04
     ├── dq_server.py        # Module 07  ← your own MCP server!
-    ├── rag_server.py       # Module 09  ← a second one, semantic search
-    └── build_rag_index.py  # Module 09
+    ├── rag_server.py       # Module 09  ← semantic search
+    ├── build_rag_index.py  # Module 09
+    ├── claude_chart_app_server.py # Claude read-only queries + chart UI
+    └── chart_app.html      # MCP App interactive Plotly view
 ```

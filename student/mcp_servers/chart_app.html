@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DataPilot chart</title>
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+    <style>
+      :root {
+        color-scheme: light dark;
+        font-family: system-ui, sans-serif;
+      }
+
+      body {
+        margin: 0;
+        padding: 12px;
+        color: light-dark(#202124, #f1f3f4);
+        background: light-dark(#fff, #202124);
+      }
+
+      #status {
+        margin: 0 0 8px;
+        font-size: 13px;
+      }
+
+      #chart {
+        width: 100%;
+        min-height: 360px;
+      }
+    </style>
+  </head>
+  <body>
+    <p id="status" role="status">Waiting for chart data…</p>
+    <div id="chart" aria-label="Interactive data chart"></div>
+    <script>
+      (() => {
+        const status = document.getElementById("status");
+        const chart = document.getElementById("chart");
+        const initializeId = 1;
+
+        function sendInitialized() {
+          window.parent.postMessage(
+            {
+              jsonrpc: "2.0",
+              method: "ui/notifications/initialized",
+            },
+            "*",
+          );
+        }
+
+        function renderChart(result) {
+          const figure = result?.structuredContent?.figure;
+          if (!figure?.data) {
+            status.textContent =
+              result?.content?.find((item) => item.type === "text")?.text ||
+              "The server returned no chart data.";
+            return;
+          }
+
+          status.textContent =
+            result.structuredContent.summary || "Interactive chart";
+          Plotly.newPlot(chart, figure.data, figure.layout || {}, {
+            responsive: true,
+            displaylogo: false,
+          });
+        }
+
+        window.addEventListener("message", (event) => {
+          if (event.source !== window.parent) {
+            return;
+          }
+
+          const message = event.data;
+          if (message?.id === initializeId && message.result) {
+            sendInitialized();
+          } else if (message?.method === "ui/notifications/tool-result") {
+            renderChart(message.params);
+          } else if (message?.method === "ui/notifications/tool-cancelled") {
+            status.textContent = "Chart generation was cancelled.";
+          } else if (
+            message?.method === "ui/notifications/tool-input-partial" ||
+            message?.method === "ui/notifications/tool-input"
+          ) {
+            status.textContent = "Preparing interactive chart…";
+          }
+        });
+
+        window.parent.postMessage(
+          {
+            jsonrpc: "2.0",
+            id: initializeId,
+            method: "ui/initialize",
+            params: {
+              protocolVersion: "2026-01-26",
+              appInfo: {
+                name: "DataPilot Interactive Chart",
+                version: "1.0.0",
+              },
+              appCapabilities: {
+                availableDisplayModes: ["inline", "fullscreen"],
+              },
+            },
+          },
+          "*",
+        );
+      })();
+    </script>
+  </body>
+</html>

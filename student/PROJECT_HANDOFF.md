@@ -5,9 +5,12 @@ The source code and instructions in this repository are the source of truth.
 
 ## Current status
 
-- Modules 0–9 are implemented in the cumulative student Streamlit app, and
-  Module 10's Claude Desktop integration is configured and verified.
-- The app connects to the SQLite, chart, data-quality, and documentation-search MCP servers.
+- Modules 0–9 are implemented in the cumulative student Streamlit app.
+  Module 10's DQ/RAG Claude Desktop integration was verified. The additional
+  Claude chart MCP App is implemented, but still needs a live Claude restart
+  and rendering check.
+- When started, the app connects to the SQLite, chart, data-quality, and
+  documentation-search MCP servers.
 - The sidebar health snapshot checks row counts for orders, customers, and
   products, plus freshness for orders.
 - The RAG server searches the seven workshop markdown files in `docs/` using
@@ -15,10 +18,11 @@ The source code and instructions in this repository are the source of truth.
 - The agent has read-only SQL guardrails and can use bar, line, and pie chart
   tools, plus row-count, freshness, NULL, and duplicate checks. The chart tools
   return Plotly JSON for Streamlit to render.
-- Claude Desktop currently has only the `datapilot-dq` and `datapilot-rag`
-  servers configured. It can check data quality and search documentation, but
-  it cannot run row-level SQL queries or create charts. Use the Streamlit app
-  for those tasks unless Claude is later configured with additional servers.
+- Claude Desktop's previously verified setup includes `datapilot-dq` and
+  `datapilot-rag`. A third `datapilot-chart-app` server now adds read-only SQL
+  and an interactive Plotly MCP App; its live Claude behavior remains to be
+  confirmed. The server restricts queries to the seven ShopFlow tables and
+  returns at most 1,000 rows.
 - The ShopFlow database is at `data/shopflow.db`; it contains all seven
   workshop tables and sample rows.
 - The database has no customer age or birth-date field, so actual age groups
@@ -83,13 +87,17 @@ run it again.
 - `student/mcp_servers/dq_server.py` — read-only row count and data-quality tools.
 - `student/mcp_servers/rag_server.py` — semantic search and document-listing tools.
 - `student/mcp_servers/build_rag_index.py` — builds the local documentation index.
+- `student/mcp_servers/claude_chart_app_server.py` and `student/mcp_servers/chart_app.html` —
+  read-only query tools and an interactive chart view for Claude.
 - `student/README.md` and `student/MODULE_00_SETUP.md` through
   `student/MODULE_10_CLAUDE.md` — module map and workshop instructions.
 
 ## Verification
 
-- The full test suite passed: 43 tests.
-- The running app connects to all four MCP servers and exposes 12 safe tools.
+- The full test suite passes: 50 tests. The chart server also passed a live
+  MCP stdio test and real ShopFlow bar/line chart queries.
+- The last verified Streamlit run connected to all four MCP servers and
+  exposed 12 safe tools.
 - Module 6 live checks passed: customer count (800), top-five categories
   (bar chart), orders per month in 2025 (line chart), and refusal of
   `drop table customers` without calling a tool.
@@ -97,12 +105,14 @@ run it again.
   120 products. Orders were marked stale, as expected for the sample data.
 - Module 9 live checks confirmed the RAG server answers the VIP-segment
   question and lists all seven documents; database questions still use SQL.
-- Module 10's Claude Desktop integration is working. Both `datapilot-dq` and
-  `datapilot-rag` loaded, and Claude answered the orders-freshness and
-  returns-policy questions in a combined prompt. A request to chart the last
-  100 orders by “data type” and age group could not be fulfilled by Claude's
-  current tools, and actual age groups are unavailable from the schema.
-- The chart MCP server homework is implemented with bar, line, and pie tools.
+- Module 10's existing DQ/RAG integration worked: both servers loaded and
+  Claude answered orders-freshness and returns-policy questions in one prompt.
+- The chart MCP server homework has bar, line, and pie tools. The Claude chart
+  app is implemented with focused tests, and its entry has been merged into
+  the active Claude config. Fully restart Claude Desktop and verify its tools
+  and inline chart rendering; MCP App rendering has not yet been confirmed.
+- Actual age groups are unavailable because the database has no birth-date
+  field. Clarify “data type” as order status, channel, or product category.
 
 Suggested prompt for another AI:
 

@@ -13,6 +13,13 @@
       "args": [
         "<REPO_ABS_PATH>/student/mcp_servers/rag_server.py"
       ]
+    },
+    "datapilot-chart-app": {
+      "command": "<REPO_ABS_PATH>/.venv/Scripts/python.exe",
+      "args": [
+        "<REPO_ABS_PATH>/student/mcp_servers/claude_chart_app_server.py",
+        "<REPO_ABS_PATH>/data/shopflow.db"
+      ]
     }
   }
 }

@@ -153,9 +153,9 @@ agent can pick on its own.
    └──────────────┘               └────────────────────┘
 ```
 
-**Both `datapilot-dq` and `datapilot-rag` are also registered in Claude
-Desktop** via `claude_desktop_config.example.json` (Module 10). Two
-clients, two custom tools each.
+**`datapilot-dq`, `datapilot-rag`, and `datapilot-chart-app` can be registered
+in Claude Desktop** via `claude_desktop_config.example.json` (Module 10).
+The chart app exposes guarded read-only SQL and an interactive chart view.
 
 ---
 
@@ -671,30 +671,33 @@ without us writing a single routing rule."*
 
 ---
 
-#### **Module 10 — Cross-client portability with Claude Desktop** 🎉 (15 min)
+#### **Module 10 — Cross-client portability with Claude Desktop** 🎉 (20 min)
 
-**Concept introduced:** **Both** of your in-house MCP servers running in
-**two** completely different agents. This is the punchline of the whole
-workshop.
+**Concept introduced:** Your DQ, RAG, and interactive chart MCP servers
+running in **two** completely different agents. This is the punchline of
+the whole workshop.
 
 **File:** [claude_desktop_config.example.json](claude_desktop_config.example.json) (template provided).
 
 **Live steps:**
-1. Open Claude Desktop's config file (`%APPDATA%\Claude\claude_desktop_config.json`).
-2. Paste the `datapilot-dq` and `datapilot-rag` blocks from the example,
-   adjusting paths to absolute.
-3. Quit Claude. Re-open. The 🔌 tools icon now shows `datapilot-dq` (4 tools)
-   and `datapilot-rag` (2 tools).
+1. In Claude Desktop, use **Settings → Desktop app → Extensions → Edit config**
+   to locate the active config file.
+2. Merge the `datapilot-dq`, `datapilot-rag`, and `datapilot-chart-app`
+   entries from the example, adjusting paths to absolute.
+3. Quit Claude and re-open. The extensions list should show those servers,
+   including `datapilot-chart-app` with its interactive chart tool.
 4. Ask Claude: *"is the orders table fresh, and what does VIP mean?"* →
-   Claude calls **both of your servers** in one turn and answers using
+   Claude calls the DQ and RAG servers in one turn and answers using
    results from each.
+5. Ask for *"an interactive bar chart of order counts by status"* and
+   confirm the chart appears in Claude's embedded app view.
 
-**What students see:** the *exact same DQ and RAG outputs* showing up in
-**Claude Desktop**, called by **Claude's own ReAct loop**, hitting **your
-two Python servers**. Side-by-side both windows is the demo.
+**What students see:** DQ and RAG outputs plus an interactive chart in
+**Claude Desktop**, called by **Claude's own ReAct loop**, using your Python
+MCP servers. Side-by-side both windows is the demo.
 
 **Talking point:** *"Two completely unrelated agents — built by different
-teams, using different LLMs — now share both of your tools. That's the
+teams, using different LLMs — now share your MCP tools. That's the
 leverage MCP unlocks."*
 
 ---

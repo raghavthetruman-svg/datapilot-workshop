@@ -1,23 +1,24 @@
-# Module 10 — Plug BOTH MCP servers into Claude Desktop 🎉 (15 min)
+# Module 10 — Plug your MCP servers into Claude Desktop 🎉 (20 min)
 
 > Goal: open Claude Desktop, ask one question, and watch Claude call
-> **your** `dq_server.py` **and** `rag_server.py` in a single turn. That
-> is the entire MCP payoff in one screenshot.
+> your DQ and RAG servers, and render an interactive chart using the
+> read-only chart MCP App.
 
 ## 1. Install Claude Desktop (free)
 https://claude.ai/download
 
 ## 2. Locate the config
-Windows: `%APPDATA%\Claude\claude_desktop_config.json`
 
-Open it in VS Code:
+Use Claude Desktop's **Edit config** option in Settings → Desktop app →
+Extensions to open the active config file. Its location varies by Claude
+installation.
+
+If your installation uses the standard path, you can open it in VS Code:
 ```powershell
 code $env:APPDATA\Claude\claude_desktop_config.json
 ```
-(If the file doesn't exist, create it — Claude Desktop will read it on
-next launch.)
 
-## 3. Paste this — adjust paths!
+## 3. Add the servers — adjust paths!
 
 > ⚠️ **Do NOT use `"command": "python"`.** Claude Desktop launches from
 > its own working directory and uses the *system* PATH — not your
@@ -49,16 +50,23 @@ and use it in the config below.
       "args": [
         "C:\\Users\\YOU\\path\\to\\datapilot-workshop\\student\\mcp_servers\\rag_server.py"
       ]
+    },
+    "datapilot-chart-app": {
+      "command": "C:\\Users\\YOU\\path\\to\\datapilot-workshop\\.venv\\Scripts\\python.exe",
+      "args": [
+        "C:\\Users\\YOU\\path\\to\\datapilot-workshop\\student\\mcp_servers\\claude_chart_app_server.py",
+        "C:\\Users\\YOU\\path\\to\\datapilot-workshop\\data\\shopflow.db"
+      ]
     }
   }
 }
 ```
 
 A copy-paste template lives at `claude_desktop_config.example.json` in
-the repo root. Replace `<REPO_ABS_PATH>` in both server entries with your
-repository's absolute path. The template intentionally registers only the
-two workshop servers (DQ and RAG), each using the project's virtual
-environment Python.
+the repo root. Replace `<REPO_ABS_PATH>` in all server entries with your
+repository's absolute path. Merge the `mcpServers` entries into the existing
+config rather than replacing other Claude settings. All servers use the
+project's virtual environment Python.
 
 > ⚠️ **Use absolute paths** everywhere with double-backslashes (`\\`)
 > or forward slashes (`/`). JSON treats `\` as an escape character — a
@@ -76,9 +84,10 @@ environment Python.
 Fully quit (system tray icon → Quit). Re-launch. Click the 🛠️ tools icon
 in the chat composer.
 
-You should see **two** servers listed:
+You should see **three** servers listed:
 - `datapilot-dq` · 4 tools
 - `datapilot-rag` · 2 tools
+- `datapilot-chart-app` · 4 tools, including an interactive chart tool
 
 ### Troubleshooting — `failed — Server disconnected`
 This is the most common error. Click **View Logs** to confirm. Almost
@@ -91,6 +100,7 @@ always one of:
 | `Invalid \\escape` JSON parse error | Single backslash in a Windows path | Double them (`\\`) or use forward slashes (`/`) |
 | `sqlite3.OperationalError: unable to open database file` | DB path wrong / file missing | Run `python data/build_shopflow.py` first |
 | `Collection [shopflow_docs] does not exist` | RAG index never built | Run `python student/mcp_servers/build_rag_index.py` first |
+| `ShopFlow database not found` | Database file missing or wrong path | Run `python data/build_shopflow.py` and use the absolute DB path |
 
 ## 5. The combined demo
 
@@ -104,11 +114,19 @@ Claude will:
 2. Call `datapilot-rag.search_docs("returns policy refund processing")` → the returns-policy doc
 3. Compose a single answer using both results
 
-**Two of your servers. One Claude turn. Zero new code on Claude's side.**
+To check the chart app, ask:
+
+> "Show an interactive bar chart of order counts by status."
+
+Claude should query the database through `datapilot-chart-app` and display
+the Plotly chart in its embedded app view. The server allows only read-only
+queries over the seven ShopFlow tables and caps results at 1,000 rows.
+There is no birth-date field, so the current sample database cannot produce
+actual customer age groups.
 
 ## ✅ CHECK
 
-You just shipped two tools that **any MCP-aware app** can use, regardless
+You just shipped MCP tools that **any MCP-aware app** can use, regardless
 of who wrote it:
 
 - ✅ Your Streamlit app (built across modules 01–09)
