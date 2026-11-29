@@ -34,8 +34,8 @@ student/mcp_servers/
 ├── build_rag_index.py               ← run once to embed docs
 └── rag_server.py                    ← MCP server: 2 tools, ~50 lines
 
-student/app/config/mcp.json          ← add 3rd entry: datapilot-rag
-student/app/chat_agent.py            ← add 2 names to SAFE_TOOL_NAMES
+student/app/config/mcp.json          ← add datapilot-rag
+student/app/chat_agent.py            ← add 2 names to SAFE
 ```
 
 Time: 25 min in 5 sub-steps.
@@ -278,7 +278,7 @@ It sits silently on stdin (waiting for JSON-RPC). Ctrl+C to exit.
 
 ## 5. Register it in `student/app/config/mcp.json`
 
-Add the 3rd entry:
+Add the RAG server entry:
 ```json
 {
   "mcpServers": {
@@ -330,7 +330,8 @@ Restart the app.
 
 ## ✅ CHECK
 
-Sidebar now shows **three** MCP servers and a tool count of **9**.
+The existing student app already has SQLite, chart, and DQ servers, so after
+adding RAG the sidebar should show **four** servers and **12 tools**.
 
 **Conceptual question** (RAG should win, not SQL):
 > "what does VIP segment mean?"
@@ -356,8 +357,8 @@ Expected: agent picks `list_docs` → 7 titles.
 - **The agent autonomously chose between SQL and RAG** based on the
   question shape. That's the value of giving it different-flavored tools
   side by side.
-- In Module 10, we plug **both** custom servers into Claude Desktop —
-  one config edit, two new capabilities for Claude.
+- In Module 10, we plug both custom servers into Claude Desktop — one config
+  edit, two new capabilities for Claude.
 
 ## What we deliberately skipped
 

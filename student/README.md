@@ -4,19 +4,19 @@ You're building a **production-feel SQL + Data-Quality chat agent** powered by
 [MCP](https://modelcontextprotocol.io). One chat tab, one agent, real tools
 served by real MCP servers.
 
+The student app currently connects to four MCP servers: SQLite for guarded
+read queries, `datapilot-chart` for bar/line/pie charts, `datapilot-dq` for
+row-count, freshness, NULL, and duplicate checks, and `datapilot-rag` for
+documentation search.
+
 ## Architecture (what you ship)
 
 ```
-┌─────────────┐    ┌──────────────┐    ┌────────────────┐    ┌──────────┐
-│  Streamlit  │ →  │  ChatAgent   │ →  │   MCP servers  │ →  │  SQLite  │
-│  (chat UI)  │    │  (LangGraph  │    │ • sqlite-mcp   │    │ shopflow │
-│             │    │  ReAct loop) │    │ • datapilot-dq │    │   .db    │
-└─────────────┘    └──────────────┘    └────────────────┘    └──────────┘
-                          ↑                    ↑
-                          │              You build the DQ
-                          │              server in Phase 2.
-                       Guardrail
-                       wraps SQL.
+Streamlit UI → ChatAgent (LangGraph + SQL guardrails) → MCP servers:
+  SQLite  → guarded read queries against data/shopflow.db
+  Chart   → bar, line, and pie charts
+  DQ      → counts, freshness, NULLs, and duplicates
+  RAG     → semantic search over docs/ using data/rag.chroma/
 ```
 
 ## How to build it
@@ -42,6 +42,13 @@ Open and follow each MODULE card **in order**.
 | 09 | [MODULE_09_RAG.md](MODULE_09_RAG.md) | 25 | **a second MCP server** with semantic search over `docs/` |
 | 10 | [MODULE_10_CLAUDE.md](MODULE_10_CLAUDE.md) | 15 | plug **both** custom servers into **Claude Desktop** |
 
+### Homework after Module 04 — chart MCP server
+
+The chart picker has been moved from the student app into
+`student/mcp_servers/chart_server.py`. It exposes `bar_chart`, `line_chart`,
+and `pie_chart`; each tool's docstring tells the agent when to use it.
+The Streamlit app renders the Plotly JSON returned by the selected tool.
+
 ## Stuck?
 
 Each MODULE card ends with a **CHECK** section. If yours doesn't pass, copy
@@ -56,10 +63,10 @@ student/
 │   ├── mcp_clients.py      # Module 01
 │   ├── chat_agent.py       # Module 02 (+ guardrail in Module 03)
 │   ├── guardrails.py       # Module 03
-│   ├── charts.py           # Module 04
 │   ├── llm.py              # Module 02
 │   └── config/mcp.json     # Module 01 (+ updated in 05, 07, 09)
 └── mcp_servers/
+    ├── chart_server.py     # Homework after Module 04
     ├── dq_server.py        # Module 07  ← your own MCP server!
     ├── rag_server.py       # Module 09  ← a second one, semantic search
     └── build_rag_index.py  # Module 09

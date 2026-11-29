@@ -26,8 +26,9 @@ student/app/
   ├ chat_agent.py      # LangGraph ReAct + memory + guarded read_query
   ├ guardrails.py      # SQL allow-list + LIMIT injection
   ├ llm.py             # ChatGroq
-  └ charts.py          # auto line/bar
-student/app/config/mcp.json # 1 server today, 2 by end of Module 07
+student/app/config/mcp.json         # registers configured MCP servers
+student/mcp_servers/chart_server.py # bar, line, and pie chart tools
+student/mcp_servers/dq_server.py    # row counts, freshness, nulls, duplicates
 ```
 
 ## Today's plan (90 min)

@@ -55,7 +55,10 @@ and use it in the config below.
 ```
 
 A copy-paste template lives at `claude_desktop_config.example.json` in
-the repo root.
+the repo root. Replace `<REPO_ABS_PATH>` in both server entries with your
+repository's absolute path. The template intentionally registers only the
+two workshop servers (DQ and RAG), each using the project's virtual
+environment Python.
 
 > ⚠️ **Use absolute paths** everywhere with double-backslashes (`\\`)
 > or forward slashes (`/`). JSON treats `\` as an escape character — a

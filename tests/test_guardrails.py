@@ -4,6 +4,11 @@ import pytest
 from solution.app.guardrails import (
     GuardrailConfig, GuardrailError, validate_and_fix,
 )
+from student.app.guardrails import (
+    GuardrailConfig as StudentGuardrailConfig,
+    GuardrailError as StudentGuardrailError,
+    validate_and_fix as validate_student_sql,
+)
 
 
 def test_simple_select_gets_limit():
@@ -40,3 +45,43 @@ def test_table_allow_list():
     validate_and_fix("SELECT * FROM customers", cfg)
     with pytest.raises(GuardrailError):
         validate_and_fix("SELECT * FROM secret_table", cfg)
+
+
+def test_student_guardrail_adds_default_limit():
+    assert validate_student_sql("SELECT * FROM customers") == (
+        "SELECT * FROM customers\nLIMIT 1000"
+    )
+
+
+@pytest.mark.parametrize("sql", [
+    "DROP TABLE customers",
+    "DELETE FROM orders",
+    "UPDATE products SET price = 0",
+    "INSERT INTO orders VALUES (1)",
+    "SELECT * FROM customers; SELECT * FROM orders",
+    "PRAGMA table_info(orders)",
+])
+def test_student_guardrail_rejects_unsafe_sql(sql):
+    with pytest.raises(StudentGuardrailError):
+        validate_student_sql(sql)
+
+
+def test_student_guardrail_allows_select_and_with_only():
+    with pytest.raises(StudentGuardrailError):
+        validate_student_sql("DELETE FROM customers")
+    assert "LIMIT 1000" in validate_student_sql(
+        "WITH recent AS (SELECT * FROM orders) SELECT * FROM recent"
+    )
+
+
+def test_student_guardrail_checks_from_and_join_tables_case_insensitively():
+    config = StudentGuardrailConfig(allowed_tables={"customers", "orders"})
+    validate_student_sql(
+        "SELECT * FROM CUSTOMERS JOIN orders ON customers.id = orders.customer_id",
+        config,
+    )
+    with pytest.raises(StudentGuardrailError, match="secret_table"):
+        validate_student_sql(
+            "SELECT * FROM customers JOIN secret_table ON 1 = 1",
+            config,
+        )

@@ -184,13 +184,18 @@ Press Ctrl+C in the terminal to stop the inspector.
 ✅ Server is healthy in isolation. **Now** we wire it into the agent.
 
 ## 4. Register it in `student/app/config/mcp.json`
-Add a 2nd entry (keep the existing `shopflow-sqlite` block):
+Add a DQ server entry alongside the existing SQLite and chart servers:
 ```json
 {
   "mcpServers": {
     "shopflow-sqlite": {
       "command": "uvx",
       "args": ["--default-index", "https://packagefeedproxy.microsoft.io/pypi/simple/", "--with", "mcp<2.0", "mcp-server-sqlite", "--db-path", "${SHOPFLOW_DB}"],
+      "transport": "stdio"
+    },
+    "datapilot-chart": {
+      "command": "python",
+      "args": ["student/mcp_servers/chart_server.py"],
       "transport": "stdio"
     },
     "datapilot-dq": {
@@ -204,10 +209,9 @@ Add a 2nd entry (keep the existing `shopflow-sqlite` block):
 
 ## 5. Open the allow-list in `student/app/chat_agent.py`
 Back in Module 03 we added a `SAFE` set so the LLM can only see whitelisted
-tools. The 4 new DQ tools are NOT in that set yet — so even though the
-server is running, the agent will silently filter them out (sidebar stays at
-3 tools, and "is the data fresh?" gets answered with `SELECT MAX(...)`
-instead of `check_freshness`).
+tools. Add the four DQ tool names while preserving the SQL and chart tools.
+Otherwise the agent filters out the DQ tools and may answer freshness
+questions with SQL instead of `check_freshness`.
 
 Find this line:
 ```python
@@ -219,6 +223,8 @@ Replace with:
 SAFE = {
     # shopflow-sqlite
     "read_query", "list_tables", "describe_table",
+    # datapilot-chart (homework after Module 04)
+    "bar_chart", "line_chart", "pie_chart",
     # datapilot-dq (Module 07)
     "count_rows", "check_freshness", "check_nulls", "check_duplicates",
 }
@@ -231,8 +237,8 @@ SAFE = {
 ## ✅ CHECK — Sidebar
 Stop Streamlit (Ctrl+C) and restart it (the `@st.cache_resource` bootstrap
 only re-runs on a fresh process). Sidebar should show:
-- Two ● badges: `shopflow-sqlite`, `datapilot-dq`
-- **Tools (7)** — the 3 SQL tools + the 4 new DQ tools
+- Three ● badges: `shopflow-sqlite`, `datapilot-chart`, `datapilot-dq`
+- **Tools (10)** — 3 SQL tools, 3 chart tools, and 4 DQ tools
 
 ## 6. End-to-end storytelling — exercise all 4 DQ tools through the agent
 
@@ -294,10 +300,11 @@ Expected trace: **3 calls in one turn** — `check_freshness`, `count_rows`,
 You've just built a one-prompt DQ dashboard.
 
 ### Troubleshooting
-- Sidebar still says **Tools (3)** → you forgot step 5, or Streamlit is
+- Sidebar still says **Tools (6)** → you forgot to add the DQ tools to `SAFE`,
+  or Streamlit is
   using a cached agent. Fully stop the process and `streamlit run ...`
   again.
-- Only `shopflow-sqlite` badge appears → check `mcp.json` is valid JSON
+- The `datapilot-dq` badge is missing → check `mcp.json` is valid JSON
   (trailing commas break it) and that `python student/mcp_servers/dq_server.py data/shopflow.db`
   runs standalone without errors.
 - Agent answers freshness with `SELECT MAX(order_date)` instead of calling

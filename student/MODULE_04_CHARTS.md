@@ -216,3 +216,12 @@ if q := st.chat_input("Ask about the data..."):
 - Ask: **"top 5 product categories by revenue"** → bar chart appears.
 - Ask: **"orders per month in 2025"** → line chart appears.
 - Ask: **"how many customers"** → no chart (single scalar).
+
+## Homework follow-up — move charts to an MCP server
+
+After completing the checks above, move chart creation into
+`student/mcp_servers/chart_server.py`. Register the server in
+`student/app/config/mcp.json` and expose separate `bar_chart`, `line_chart`,
+and `pie_chart` tools. Give each tool a docstring that tells the agent when
+to choose it. The student app should display the Plotly JSON returned by the
+tool rather than choosing a chart locally.

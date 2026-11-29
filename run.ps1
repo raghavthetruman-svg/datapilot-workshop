@@ -1,6 +1,7 @@
 # DataPilot - one-shot setup + run.
-# Run from the repo root:   .\run.ps1
+# May be invoked from the repo root or its parent folder.
 $ErrorActionPreference = "Stop"
+Set-Location $PSScriptRoot
 
 # ----- Pre-flight ------------------------------------------------------------
 if (-not (Get-Command python -ErrorAction SilentlyContinue)) {

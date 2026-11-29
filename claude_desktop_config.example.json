@@ -1,29 +1,17 @@
 {
-  "_comment_": "Copy this into %APPDATA%\\Claude\\claude_desktop_config.json on Windows. Replace <REPO_ABS_PATH> with the absolute path to this project (forward slashes OK on Windows).",
+  "_comment_": "Copy this into %APPDATA%\\Claude\\claude_desktop_config.json on Windows. Replace <REPO_ABS_PATH> with this project's absolute path (forward slashes are OK).",
   "mcpServers": {
     "datapilot-dq": {
-      "command": "python",
+      "command": "<REPO_ABS_PATH>/.venv/Scripts/python.exe",
       "args": [
         "<REPO_ABS_PATH>/student/mcp_servers/dq_server.py",
         "<REPO_ABS_PATH>/data/shopflow.db"
       ]
     },
     "datapilot-rag": {
-      "command": "python",
+      "command": "<REPO_ABS_PATH>/.venv/Scripts/python.exe",
       "args": [
         "<REPO_ABS_PATH>/student/mcp_servers/rag_server.py"
-      ]
-    },
-    "shopflow-sqlite": {
-      "command": "uvx",
-      "args": [
-        "--default-index",
-        "https://packagefeedproxy.microsoft.io/pypi/simple/",
-        "--with",
-        "mcp<2.0",
-        "mcp-server-sqlite",
-        "--db-path",
-        "<REPO_ABS_PATH>/data/shopflow.db"
       ]
     }
   }
